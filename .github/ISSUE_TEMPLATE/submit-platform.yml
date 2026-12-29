@@ -1,0 +1,54 @@
+name: "Suggest a Launch Platform"
+description: "Add a new launch board, directory, or community to the LaunchPlaces directory."
+title: "[Platform] Platform Name"
+labels: ["platform-submission"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Platform Name
+      placeholder: "e.g. DevHunt"
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Homepage URL
+      placeholder: "https://devhunt.org/"
+    validations:
+      required: true
+  - type: input
+    id: submit_url
+    attributes:
+      label: Submission Page URL
+      placeholder: "https://devhunt.org/submit"
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Launch Boards
+        - Pre-Launch & Beta
+        - Communities
+        - Evergreen Directories
+        - AI Directories
+        - Social & Newsletters
+    validations:
+      required: true
+  - type: dropdown
+    id: pricing
+    attributes:
+      label: Pricing
+      options:
+        - Free
+        - Freemium
+        - Paid
+    validations:
+      required: true
+  - type: textarea
+    id: tips
+    attributes:
+      label: Audience & Launch Tips
+      placeholder: "Who uses this platform, and what helps a launch succeed there?"

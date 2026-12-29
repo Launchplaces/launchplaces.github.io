@@ -1,0 +1,61 @@
+name: "Submit a Project Launch"
+description: "Log a new place where a project was launched on LaunchPlaces."
+title: "[Launch] Project Name on Platform Name"
+labels: ["launch-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for contributing to **LaunchPlaces**! Fill out the details below so this launch can be added to `data/launches.json`.
+  - type: input
+    id: project_name
+    attributes:
+      label: Project Name
+      placeholder: "e.g. LaunchPlaces"
+    validations:
+      required: true
+  - type: input
+    id: project_website
+    attributes:
+      label: Project Website URL
+      placeholder: "https://launchplaces.github.io"
+    validations:
+      required: true
+  - type: input
+    id: platform_name
+    attributes:
+      label: Launch Platform / Place
+      placeholder: "e.g. Product Hunt, Hacker News (Show HN), BetaList"
+    validations:
+      required: true
+  - type: input
+    id: launch_url
+    attributes:
+      label: Direct Launch URL
+      placeholder: "https://www.producthunt.com/posts/..."
+    validations:
+      required: true
+  - type: dropdown
+    id: status
+    attributes:
+      label: Launch Status
+      options:
+        - live
+        - featured
+        - submitted
+        - planned
+    validations:
+      required: true
+  - type: input
+    id: launch_date
+    attributes:
+      label: Launch Date (YYYY-MM-DD)
+      placeholder: "2026-12-28"
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Metrics & Launch Notes
+      description: "Share upvotes, comments, referral traffic, or takeaways."
+      placeholder: "Upvotes: 120 | Comments: 18 | Key takeaway: ..."

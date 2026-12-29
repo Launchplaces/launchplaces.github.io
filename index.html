@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LaunchPlaces — Track Every Place a Project Was Launched</title>
+  <meta name="description" content="Collect, organize, and showcase every platform where a project was launched, alongside a curated directory of the best launch platforms." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sticky Header -->
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a href="#top" class="brand" aria-label="LaunchPlaces Home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="64" height="64" rx="16" fill="currentColor" class="brand-bg"/>
+              <path d="M44.5 19.5C37.5 19.5 29.8 23.2 25.1 29.1L18 30.8L14.8 37.2L21.9 38.4L25.6 42.1L26.8 49.2L33.2 46L34.9 38.9C40.8 34.2 44.5 26.5 44.5 19.5Z" fill="#FF5A1F"/>
+              <circle cx="35.5" cy="28.5" r="3.5" fill="#FFF7ED"/>
+              <path d="M17.5 46.5C19.5 44.5 22 44.5 22 44.5C22 44.5 22 47 20 49C18 51 14.5 51.5 14.5 51.5C14.5 51.5 15.5 48.5 17.5 46.5Z" fill="#FBBF24"/>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>LaunchPlaces</strong>
+            <small>Launch Tracker &amp; Directory</small>
+          </span>
+        </a>
+
+        <nav class="nav-tabs" role="tablist" aria-label="Primary Views">
+          <button class="nav-tab is-active" role="tab" aria-selected="true" data-tab="tracker" id="tab-tracker">
+            <span>Launch Log</span>
+            <span class="tab-count" id="count-launches">0</span>
+          </button>
+          <button class="nav-tab" role="tab" aria-selected="false" data-tab="directory" id="tab-directory">
+            <span>Launch Directory</span>
+            <span class="tab-count" id="count-platforms">0</span>
+          </button>
+          <button class="nav-tab" role="tab" aria-selected="false" data-tab="matrix" id="tab-matrix">
+            <span>Coverage Matrix</span>
+          </button>
+        </nav>
+
+        <div class="topbar-actions">
+          <button class="sync-pill hidden" id="btn-unsaved-indicator" title="You have local browser changes. Click to export launches.json.">
+            <span class="pulse-dot"></span>
+            <span>Local edits</span>
+          </button>
+          <button class="btn btn-ghost btn-sm" id="btn-open-data" title="Import, Export, or Sync JSON">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span class="hide-sm">Data</span>
+          </button>
+          <a class="btn btn-ghost btn-sm" href="https://github.com/Launchplaces" target="_blank" rel="noopener noreferrer" title="LaunchPlaces on GitHub">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12Z"/></svg>
+            <span class="hide-md">GitHub</span>
+          </a>
+          <button class="btn btn-icon" id="btn-theme-toggle" aria-label="Toggle dark mode" title="Toggle color theme">
+            <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          </button>
+          <button class="btn btn-primary btn-sm" id="btn-new-launch">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Log Launch</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="main-content">
+      <!-- Compact Editorial Hero & KPI Strip -->
+      <section class="hero">
+        <div class="container">
+          <div class="hero-top">
+            <div class="hero-copy">
+              <div class="eyebrow">Open Launch Archive · Powered by GitHub Pages</div>
+              <h1>Every place a project launched, collected in one hub.</h1>
+              <p class="hero-subtitle">
+                Record every launch URL, date, status, and result across Product Hunt, Hacker News, Reddit, BetaList, and beyond—plus explore a curated directory of launch platforms for your next release.
+              </p>
+            </div>
+            <div class="hero-cta-group">
+              <button class="btn btn-primary" id="btn-hero-log-launch">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Log a Launch
+              </button>
+              <button class="btn btn-secondary" id="btn-hero-new-project">
+                New Project
+              </button>
+              <a class="btn btn-ghost" id="btn-hero-github-submit" href="https://github.com/Launchplaces/launchplaces.github.io/issues/new?template=submit-launch.yml" target="_blank" rel="noopener noreferrer">
+                Submit via GitHub ↗
+              </a>
+            </div>
+          </div>
+
+          <div class="kpi-grid" aria-label="Launch Statistics">
+            <article class="kpi-card">
+              <span class="kpi-label">Projects Tracked</span>
+              <strong class="kpi-value" id="stat-projects">0</strong>
+              <span class="kpi-sub" id="stat-projects-sub">Active launch portfolios</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Logged Launches</span>
+              <strong class="kpi-value" id="stat-launches">0</strong>
+              <span class="kpi-sub" id="stat-launches-sub">0 live · 0 planned</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Launch Platforms</span>
+              <strong class="kpi-value" id="stat-platforms">0</strong>
+              <span class="kpi-sub" id="stat-platforms-sub">Curated directories &amp; boards</span>
+            </article>
+            <article class="kpi-card">
+              <span class="kpi-label">Recorded Engagement</span>
+              <strong class="kpi-value" id="stat-engagement">0</strong>
+              <span class="kpi-sub" id="stat-engagement-sub">Upvotes · 0 visits tracked</span>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 1: LAUNCH LOG / PROJECT TRACKER -->
+      <section class="view-panel is-active" id="view-tracker" role="tabpanel" aria-labelledby="tab-tracker">
+        <div class="container">
+          <div class="toolbar">
+            <div class="search-field">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="search" id="tracker-search" placeholder="Search projects, platforms, URLs, or launch notes..." />
+            </div>
+
+            <div class="filter-row">
+              <select id="tracker-filter-project" aria-label="Filter by project">
+                <option value="all">All Projects</option>
+              </select>
+              <select id="tracker-filter-status" aria-label="Filter by status">
+                <option value="all">All Statuses</option>
+                <option value="featured">★ Featured</option>
+                <option value="live">● Live</option>
+                <option value="submitted">◔ Submitted</option>
+                <option value="planned">○ Planned</option>
+              </select>
+              <select id="tracker-sort" aria-label="Sort launches">
+                <option value="newest">Newest Launch First</option>
+                <option value="upvotes">Most Upvotes</option>
+                <option value="traffic">Most Visits</option>
+                <option value="name">Project A–Z</option>
+              </select>
+
+              <div class="segmented" role="group" aria-label="View mode">
+                <button class="seg-btn is-active" data-view-mode="cards" title="Grouped by Project">Projects</button>
+                <button class="seg-btn" data-view-mode="table" title="All Launch Records Table">Timeline</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="tracker-content" class="tracker-content">
+            <!-- Rendered dynamically by app.js -->
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: CURATED LAUNCH DIRECTORY -->
+      <section class="view-panel" id="view-directory" role="tabpanel" aria-labelledby="tab-directory" hidden>
+        <div class="container">
+          <div class="section-header-bar">
+            <div>
+              <h2>Curated Launch Platforms</h2>
+              <p>Hand-picked launch boards, developer communities, pre-launch lists, and evergreen directories. Click <strong>Log Here</strong> on any platform to record your launch.</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="btn-add-platform">
+              + Add Platform
+            </button>
+          </div>
+
+          <div class="toolbar">
+            <div class="search-field">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="search" id="dir-search" placeholder="Search platforms, audiences, or launch tips..." />
+            </div>
+
+            <div class="filter-row">
+              <select id="dir-filter-pricing" aria-label="Filter by pricing">
+                <option value="all">All Pricing</option>
+                <option value="Free">Free Only</option>
+                <option value="Freemium">Freemium</option>
+                <option value="Paid">Paid</option>
+              </select>
+              <select id="dir-filter-impact" aria-label="Filter by impact">
+                <option value="all">All Impact Tiers</option>
+                <option value="High">High Impact</option>
+                <option value="Medium">Medium Impact</option>
+              </select>
+              <select id="dir-sort" aria-label="Sort platforms">
+                <option value="impact">Impact &amp; Popularity</option>
+                <option value="logged">Most Used Here</option>
+                <option value="name">Alphabetical (A–Z)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="chip-bar" id="dir-category-chips" role="group" aria-label="Platform categories">
+            <!-- Rendered dynamically -->
+          </div>
+
+          <div id="directory-grid" class="directory-grid">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: COVERAGE MATRIX -->
+      <section class="view-panel" id="view-matrix" role="tabpanel" aria-labelledby="tab-matrix" hidden>
+        <div class="container">
+          <div class="section-header-bar">
+            <div>
+              <h2>Launch Coverage Matrix</h2>
+              <p>Spot missing launch channels at a glance. Click any empty cell to log a launch for that project and platform, or click a status pill to edit it.</p>
+            </div>
+            <div class="matrix-legend">
+              <span class="status-pill status-featured">★ Featured</span>
+              <span class="status-pill status-live">● Live</span>
+              <span class="status-pill status-submitted">◔ Submitted</span>
+              <span class="status-pill status-planned">○ Planned</span>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="filter-row">
+              <select id="matrix-filter-category" aria-label="Filter matrix category">
+                <option value="all">All Platform Categories</option>
+              </select>
+              <label class="checkbox-label">
+                <input type="checkbox" id="matrix-only-active" />
+                <span>Show only platforms with at least 1 launch</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="matrix-wrap" id="matrix-container">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-left">
+          <strong>LaunchPlaces</strong>
+          <span>· Static open-source launch archive hosted on GitHub Pages.</span>
+        </div>
+        <div class="footer-links">
+          <button class="link-btn" id="footer-open-data">Export <code>launches.json</code></button>
+          <a href="https://github.com/Launchplaces" target="_blank" rel="noopener noreferrer">GitHub Org (@Launchplaces)</a>
+          <a href="https://github.com/Launchplaces/launchplaces.github.io/issues/new?template=submit-launch.yml" target="_blank" rel="noopener noreferrer">Submit Launch Issue</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- MODAL 1: LOG / EDIT LAUNCH -->
+  <div class="modal-backdrop" id="modal-launch" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-launch-title">
+      <div class="modal-header">
+        <h3 id="modal-launch-title">Log a Project Launch</h3>
+        <button class="btn btn-icon modal-close" data-close="modal-launch" aria-label="Close modal">✕</button>
+      </div>
+      <form id="form-launch" class="modal-body">
+        <input type="hidden" id="launch-id" />
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="launch-project">Project *</label>
+            <div class="field-inline">
+              <select id="launch-project" required></select>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-quick-add-project" title="Create a new project">+ New</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="launch-platform">Launch Platform / Place *</label>
+            <select id="launch-platform" required></select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="launch-url">Direct Launch Post URL *</label>
+          <input type="url" id="launch-url" placeholder="https://www.producthunt.com/posts/your-project" required />
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="launch-status">Status *</label>
+            <select id="launch-status" required>
+              <option value="live">● Live</option>
+              <option value="featured">★ Featured / Top Ranked</option>
+              <option value="submitted">◔ Submitted / In Queue</option>
+              <option value="planned">○ Planned</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="launch-date">Launch Date *</label>
+            <input type="date" id="launch-date" required />
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="field">
+            <label for="launch-upvotes">Upvotes / Likes</label>
+            <input type="number" id="launch-upvotes" min="0" value="0" />
+          </div>
+          <div class="field">
+            <label for="launch-comments">Comments</label>
+            <input type="number" id="launch-comments" min="0" value="0" />
+          </div>
+          <div class="field">
+            <label for="launch-traffic">Visits / Signups</label>
+            <input type="number" id="launch-traffic" min="0" value="0" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="launch-notes">Launch Notes &amp; Takeaways</label>
+          <textarea id="launch-notes" rows="3" placeholder="What worked well? Ranking, feedback, referral spikes, or preparation checklist..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <div class="modal-footer-left">
+            <button type="button" class="btn btn-danger-ghost btn-sm hidden" id="btn-delete-launch">Delete</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-launch-github-issue" title="Open a pre-filled GitHub Issue on Launchplaces">
+              Submit via GitHub ↗
+            </button>
+          </div>
+          <div class="modal-footer-right">
+            <button type="button" class="btn btn-ghost" data-close="modal-launch">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Launch</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: ADD / EDIT PROJECT -->
+  <div class="modal-backdrop" id="modal-project" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-project-title">
+      <div class="modal-header">
+        <h3 id="modal-project-title">Add New Project</h3>
+        <button class="btn btn-icon modal-close" data-close="modal-project" aria-label="Close modal">✕</button>
+      </div>
+      <form id="form-project" class="modal-body">
+        <input type="hidden" id="project-id" />
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="project-name">Project Name *</label>
+            <input type="text" id="project-name" placeholder="e.g. LaunchPlaces" required />
+          </div>
+          <div class="field">
+            <label for="project-category">Category</label>
+            <input type="text" id="project-category" placeholder="e.g. Developer Tools, SaaS, AI" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="project-tagline">Short Tagline *</label>
+          <input type="text" id="project-tagline" placeholder="One-sentence summary of what the project does" required />
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="project-website">Website URL</label>
+            <input type="url" id="project-website" placeholder="https://example.com" />
+          </div>
+          <div class="field">
+            <label for="project-repo">GitHub / Repo URL</label>
+            <input type="url" id="project-repo" placeholder="https://github.com/Launchplaces/..." />
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="project-quarter">Launch Window</label>
+            <input type="text" id="project-quarter" placeholder="e.g. 2026 Q4" />
+          </div>
+          <div class="field">
+            <label for="project-color">Badge Color</label>
+            <div class="color-swatches" id="project-color-swatches">
+              <button type="button" class="swatch is-selected" data-color="#FF5A1F" style="--swatch:#FF5A1F" aria-label="Orange"></button>
+              <button type="button" class="swatch" data-color="#2563EB" style="--swatch:#2563EB" aria-label="Blue"></button>
+              <button type="button" class="swatch" data-color="#059669" style="--swatch:#059669" aria-label="Emerald"></button>
+              <button type="button" class="swatch" data-color="#7C3AED" style="--swatch:#7C3AED" aria-label="Violet"></button>
+              <button type="button" class="swatch" data-color="#DB2777" style="--swatch:#DB2777" aria-label="Pink"></button>
+              <button type="button" class="swatch" data-color="#0D9488" style="--swatch:#0D9488" aria-label="Teal"></button>
+              <button type="button" class="swatch" data-color="#D97706" style="--swatch:#D97706" aria-label="Amber"></button>
+            </div>
+            <input type="hidden" id="project-color" value="#FF5A1F" />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <div class="modal-footer-left">
+            <button type="button" class="btn btn-danger-ghost btn-sm hidden" id="btn-delete-project">Delete Project</button>
+          </div>
+          <div class="modal-footer-right">
+            <button type="button" class="btn btn-ghost" data-close="modal-project">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Project</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: ADD PLATFORM -->
+  <div class="modal-backdrop" id="modal-platform" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-platform-title">
+      <div class="modal-header">
+        <h3 id="modal-platform-title">Add a Launch Platform</h3>
+        <button class="btn btn-icon modal-close" data-close="modal-platform" aria-label="Close modal">✕</button>
+      </div>
+      <form id="form-platform" class="modal-body">
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="platform-name">Platform Name *</label>
+            <input type="text" id="platform-name" placeholder="e.g. TinyLaunch" required />
+          </div>
+          <div class="field">
+            <label for="platform-category">Category *</label>
+            <select id="platform-category" required>
+              <option value="Launch Boards">Launch Boards</option>
+              <option value="Pre-Launch & Beta">Pre-Launch &amp; Beta</option>
+              <option value="Communities">Communities</option>
+              <option value="Evergreen Directories">Evergreen Directories</option>
+              <option value="AI Directories">AI Directories</option>
+              <option value="Social & Newsletters">Social &amp; Newsletters</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="platform-url">Homepage URL *</label>
+            <input type="url" id="platform-url" placeholder="https://example.com" required />
+          </div>
+          <div class="field">
+            <label for="platform-submit-url">Submission Page URL</label>
+            <input type="url" id="platform-submit-url" placeholder="https://example.com/submit" />
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="field">
+            <label for="platform-pricing">Pricing</label>
+            <select id="platform-pricing">
+              <option value="Free">Free</option>
+              <option value="Freemium">Freemium</option>
+              <option value="Paid">Paid</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="platform-impact">Impact Tier</label>
+            <select id="platform-impact">
+              <option value="High">High</option>
+              <option value="Medium" selected>Medium</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="platform-turnaround">Turnaround</label>
+            <input type="text" id="platform-turnaround" placeholder="e.g. Instant / 2 days" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="platform-audience">Primary Audience</label>
+          <input type="text" id="platform-audience" placeholder="e.g. Indie makers, SaaS founders, developers" />
+        </div>
+
+        <div class="field">
+          <label for="platform-tips">Launch Tips</label>
+          <textarea id="platform-tips" rows="2" placeholder="What helps a launch perform best on this platform?"></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <div class="modal-footer-left">
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-platform-github-issue">
+              Suggest via GitHub ↗
+            </button>
+          </div>
+          <div class="modal-footer-right">
+            <button type="button" class="btn btn-ghost" data-close="modal-platform">Cancel</button>
+            <button type="submit" class="btn btn-primary">Add Platform</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: DATA SYNC, EXPORT & IMPORT -->
+  <div class="modal-backdrop" id="modal-data" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-data-title">
+      <div class="modal-header">
+        <h3 id="modal-data-title">Data Sync &amp; Export</h3>
+        <button class="btn btn-icon modal-close" data-close="modal-data" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="info-banner" id="data-status-banner">
+          <strong>GitHub Pages workflow:</strong> Any launches you add or edit in the browser are saved automatically to your local storage. To publish updates for everyone on <code>launchplaces.github.io</code>, export <code>launches.json</code> and commit it to <code>data/launches.json</code> in your GitHub repository.
+        </div>
+
+        <div class="data-actions-grid">
+          <button type="button" class="action-tile" id="btn-export-json">
+            <span class="tile-icon">⬇</span>
+            <strong>Download <code>launches.json</code></strong>
+            <small>Replace <code>data/launches.json</code> in your GitHub repo to publish changes.</small>
+          </button>
+
+          <button type="button" class="action-tile" id="btn-export-csv">
+            <span class="tile-icon">⊞</span>
+            <strong>Export Launches CSV</strong>
+            <small>Spreadsheet-ready log of every project launch, URL, date, and metric.</small>
+          </button>
+
+          <button type="button" class="action-tile" id="btn-copy-markdown">
+            <span class="tile-icon">⌘</span>
+            <strong>Copy Markdown Report</strong>
+            <small>Paste directly into a README, changelog, or launch recap post.</small>
+          </button>
+
+          <label class="action-tile" for="input-import-json">
+            <span class="tile-icon">⬆</span>
+            <strong>Import <code>launches.json</code></strong>
+            <small>Load a previously exported dataset into your browser.</small>
+            <input type="file" id="input-import-json" accept="application/json,.json" hidden />
+          </label>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="reset-row">
+          <div>
+            <strong>Reset Local Browser Changes</strong>
+            <p>Discard edits stored in this browser and reload the canonical repository dataset.</p>
+          </div>
+          <button type="button" class="btn btn-danger-ghost btn-sm" id="btn-reset-data">Reset to Repo Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script src="data/seed-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
